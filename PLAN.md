@@ -1,12 +1,13 @@
 # PLAN.md: Offline Document Assistant on a Small LLM
 
-A question-and-answer assistant over public handbooks and government service guides that runs with no network at all, on a Windows laptop and an Android phone: a quantized 1-3B-class model, local retrieval, cited answers, and a benchmark of model, quantization and device.
+A question-and-answer assistant over the 1992 Constitution of Ghana that runs with no network at all, on a Windows laptop and an Android phone: a quantized 1-3B-class model, local retrieval, cited answers, and a benchmark of model, quantization and device.
 Budget: 7 weeks of evenings and weekends, free compute (Colab/Kaggle), free hosting.
 
 ## Scope
 
 | Area | Decision |
 |---|---|
+| Corpus | **The 1992 Constitution of the Republic of Ghana, as amended to 1996** (the owner's choice, 2026-11-26). It replaces the earlier list of handbooks and service guides. The pipeline still accepts any manifest of documents. |
 | Pipeline | **Plain Python.** Ingest, chunk, embed, retrieve, prompt, answer, score. No LangChain or LlamaIndex: every retrieved chunk and prompt must be visible and logged, and the Kotlin app has to repeat the same steps. |
 | Runtime | **llama.cpp with GGUF on both devices.** Laptop: the prebuilt `llama-server` binary, called over localhost with the standard library (no compiling). Android: llama.cpp built with the NDK behind a small Kotlin interface. **MLC LLM and ExecuTorch are dropped** (see Simplifications). |
 | Generation models | Four candidates, all Apache-2.0 and ungated: Qwen3.5-0.8B, Granite-4.0-1B, SmolLM2-1.7B-Instruct, Qwen3.5-2B (table in section 6). Qwen3.5-0.8B is below the 1-3B target and is included as the low-memory option. |
@@ -19,7 +20,7 @@ Budget: 7 weeks of evenings and weekends, free compute (Colab/Kaggle), free host
 | Where quality is measured | The full question set runs on **Colab/Kaggle** (same GGUF files, same llama.cpp release, recorded). Speed and memory are measured **only on the laptop and the phone**. A 30-item parity subset runs on both devices to check that answer quality carries over. |
 | Android app | Kotlin + Jetpack Compose, one screen: question, answer, cited chunks, timing. **No `INTERNET` permission in the manifest**, so offline operation can be checked from the APK itself. Models and index are not bundled; they are pushed with adb or picked with the file picker. |
 | Secrets | The assistant needs none. Optional values come only from `OFFLINEDOC_*` environment variables; `.env` is git-ignored and `.env.example` has names with empty values. |
-| Out of scope | Fine-tuning, OCR of scanned PDFs, tables and figures as structured data, GPU/NPU acceleration on the phone, iOS, Play Store release, advice use (the app is a demo, not tax, safety or legal advice). |
+| Out of scope | Fine-tuning, OCR of scanned PDFs, tables and figures as structured data, GPU/NPU acceleration on the phone, iOS, Play Store release, advice use (the app is a demo, not legal advice). |
 
 Environment variables: `OFFLINEDOC_DATA_DIR`, `OFFLINEDOC_MODELS_DIR`, `OFFLINEDOC_LLAMA_SERVER` (path to the binary), and, only if a hosted API is chosen to draft questions, `OFFLINEDOC_GEN_API_KEY`. All candidate models are ungated, so no Hugging Face token is needed.
 
@@ -156,7 +157,7 @@ The Android spike comes first because it is the least certain part.
 | Week | Goal | Done when |
 |---|---|---|
 | 1 | Setup (Step 2) and **Android spike** | Repo, CI, gitleaks, `.env.example`. Phone details known. NDK and CMake installed. The sample app, or a command-line llama.cpp build, generates text on the real phone with a 0.8-1B model in airplane mode, with a first speed and memory reading. The same model file also runs under `llama-server` on the laptop. |
-| 2 | Data (Step 3) | Corpus frozen with licences recorded, ingest and chunker, data report. Question drafting and filters working; review started. |
+| 2 | Data (Step 3) | Constitution copy checked and frozen with its reuse basis recorded, ingest and chunker, data report. Question drafting and filters working; review started. |
 | 3 | Core feature (Step 4) | Index, retriever, cited answers from the CLI. Scorer v1. **First scorer check on real output** from two model families. Laptop time per question measured. |
 | 4 | Model comparison (Step 5, part 1) | All four models at Q4_K_M on dev, 240 items reviewed, ~150 hand labels, scorer agreement reported and scorer frozen, two finalists chosen and extra quantizations added. |
 | 5 | Benchmarks and Android app (Step 5, parts 2-3) | Laptop benchmarks. App with retrieval, answers, citations and benchmark export; Python/Kotlin parity tests pass; signed APK. |
@@ -200,19 +201,17 @@ Nothing has been downloaded. **Each download needs the user's yes first.** Licen
 
 The release shown is the newest on the day of checking. One tag is chosen in week 1 and used for the laptop, Colab/Kaggle and the phone.
 
-**Candidate documents** (final list frozen in Step 3; aim for 4 to 8 documents with prose that suits questions)
+**Document**
 
-| Candidate | Terms seen | PDF size | Status |
-|---|---|---|---|
-| [IRS Publication 17, Your Federal Income Tax (2025)](https://www.irs.gov/pub/irs-pdf/p17.pdf) | The web edition says all material may be reprinted freely and suggests a citation | 3.1 MB | Good candidate. Heavy on tables. US federal reuse rules and any third-party material still to check. |
-| [HSE guidance leaflets](https://www.hse.gov.uk/help/copyright.htm) (UK) | Open Government Licence v3.0; some images and the logo excluded | specific files not chosen | Good candidate. Pick titles and check each one. |
-| [The Green Book (2026), HM Treasury](https://www.gov.uk/government/publications/the-green-book-appraisal-and-evaluation-in-central-government) | Page footer: OGL v3.0 except where otherwise stated | 1.0 MB, 86 pages | Licence fine, but it is appraisal guidance for officials, a weaker fit than a service guide. |
-| [Ready.gov, Are You Ready?](https://www.ready.gov/collection/are-you-ready) | No terms on its own page. [Ready.gov publications](https://www.ready.gov/publications) allows reproduction if content is not altered and no endorsement is implied | 4.2 MB | **Unclear:** whether those terms cover this guide, and whether chunking counts as altering it. |
-| GOV.UK Highway Code | OGL v3.0 footer | no official free PDF seen | Excluded unless HTML ingest is added. |
-| USCIS, SSA, other GOV.UK service guides | USCIS site policy allows copying, except some licensed images; SSA pages refused the fetch (403) | not checked | Specific guides still to be found and checked. |
-| Government of Canada guides | Reproduction free for non-commercial use only | not checked | Excluded: a more restrictive licence than needed. |
+One document: the **Constitution of the Republic of Ghana, 1992, as amended to 1996**. Copy to be used: [ConstitutionNet's PDF](https://constitutionnet.org/sites/default/files/Ghana%20Constitution.pdf), 0.62 MB, described in search results as the Constitution with the 1996 Amendment Act. Its contents are not yet checked.
 
-The OGL v3.0 text itself could not be fetched (403), so read it in a browser in Step 3 and copy its required attribution wording. Raw PDFs are not committed: the repo holds the manifest and download script. The index and question set contain quotations, so they are published only for documents whose terms allow it, with attribution, no logos or images, and no suggestion of endorsement.
+- **Reuse:** [section 8 of the Copyright Act, 2005 (Act 690), on WIPO Lex](https://www.wipo.int/wipolex/en/text/493475) says copyright does not vest in anyone in an enactment, and makes the President trustee for the public. No condition of use appears in that section. **Not confirmed:** that "enactment" in this Act includes the Constitution (no definition was found in the text read), and whether the host adds terms to its copy. This is a reading of the sources, not legal advice.
+- **Copies not used:** Constitute Project (its site terms prohibit commercial use). GhaLII refused the fetch (403) and the Local Government Service site had an expired certificate, so neither was read. The Judicial Service site shows the text as separate web pages and states "All Rights Reserved".
+- **Currency:** a search on 2026-11-26 found a constitutional review in progress and no sign that an amendment has been enacted since 1996, which is not proof. The app and README name the version and say it is not legal advice.
+- **What changes in the design:** chunk and cite by **article** (and page), and split dev and test by article. Articles that refer to each other ("subject to article ...") and near-identical rules for different offices make retrieval and drafting harder. Numbers are often written as words, which the scorer must handle. Models may have seen this text in training, so the closed-book baseline matters more.
+- **Limit:** results from one legal text do not show how the assistant handles other documents.
+
+The PDF is not committed. The index and question set quote it.
 
 ## 7. The 3 biggest risks and first checks
 

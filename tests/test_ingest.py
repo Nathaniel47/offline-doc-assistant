@@ -10,7 +10,7 @@ PROSE = "Employers must assess the risk to workers and then act on what they fin
 
 def test_shipped_manifest_is_complete():
     documents = manifest.load(manifest.config.ROOT / "data" / "manifest.json")
-    assert len(documents) == 8
+    assert [d["id"] for d in documents] == ["gh-constitution"]
     assert all(d["url"].startswith("https://") for d in documents)
 
 

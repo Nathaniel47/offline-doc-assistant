@@ -23,3 +23,12 @@ Plain-English notes on what was built and why it matters.
 Concept to read: reproducible research records. Reading: Sandve et al., "Ten Simple Rules for Reproducible Computational Research" (2013).
 
 How to check: `ruff check .`, `ruff format --check .` and `pytest` (12 tests) pass on Windows. The first CI run (commit 7ba97b6) also passed on Linux: a fresh install of the requirements, lint, tests, the Docker build, and the container check with no network. Not yet run: a fresh install on Windows, a local Docker build and the pre-commit hooks. `sqlite-vec` is not installed on the development laptop yet.
+
+## Step 3: Data pipeline (in progress)
+
+- **Corpus.** The assistant now covers one document, the 1992 Constitution of Ghana as amended to 1996. A single legal text is a clear, useful demo, but results on it say little about other kinds of document.
+- **Ingest.** The download script only lists files unless given `--yes`, and records each file's SHA-256 fingerprint, so a silently replaced file is caught. Text is cleaned (page headers, words split across lines), pages that are mostly tables or contents lists are marked, and the rest is cut into chunks that never cross a section.
+- **Questions.** A model that is not being tested drafts them, automatic checks drop weak drafts (for example, a quote that is not really in the source), and a person reviews the rest.
+- **Why split by section.** If dev and test questions came from the same passage, tuning on dev would quietly teach the system the test.
+
+How to check: `pytest`. So far everything has run only on made-up text.

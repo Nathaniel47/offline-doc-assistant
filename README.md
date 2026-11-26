@@ -1,6 +1,6 @@
 # Offline Document Assistant on a Small LLM
 
-Ask questions about public handbooks and government service guides and get a cited answer from a small quantized model, with no network, on a laptop and an Android phone.
+Ask questions about the 1992 Constitution of Ghana and get a cited answer from a small quantized model, with no network, on a laptop and an Android phone.
 
 > **Status:** repository setup (Step 2). The assistant does not answer questions yet. See [PLAN.md](PLAN.md).
 
@@ -75,4 +75,6 @@ pre-commit install
 
 ## Licences of documents and models
 
-To be completed in Step 3. This demo is not tax, safety or legal advice.
+The document is the Constitution of the Republic of Ghana, 1992, as amended to 1996. The basis for reusing it, and what is still unconfirmed, is in [PLAN.md](PLAN.md), section 6. The PDF is not in this repository.
+
+This demo is not legal advice, and its text may not reflect later amendments.
