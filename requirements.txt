@@ -1,0 +1,5 @@
+# The laptop pipeline. llama.cpp itself is a separate program (see README).
+numpy>=1.26
+pypdf>=5.0
+sqlite-vec==0.1.9
+psutil>=5.9

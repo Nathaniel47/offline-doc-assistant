@@ -1,0 +1,3 @@
+# Only to check the GGUF embedder against the original weights. Large; not used in CI.
+-r requirements.txt
+sentence-transformers>=3.0

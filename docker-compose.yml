@@ -1,0 +1,13 @@
+services:
+  assistant:
+    build: .
+    # No network at run time: the pipeline has to work offline.
+    network_mode: none
+    volumes:
+      - ./models:/app/models:ro
+    mem_limit: 4g
+    pids_limit: 256
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

@@ -1,0 +1,44 @@
+# secrets and signing keys
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+keystore.properties
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# downloads and local artefacts
+data/raw/
+data/interim/
+models/
+*.gguf
+*.sqlite
+*.sqlite3
+*.db
+.cache/
+results/*.log
+
+# android
+.gradle/
+local.properties
+android/**/build/
+.cxx/
+.externalNativeBuild/
+*.apk
+*.aab
+
+# editor / OS
+.vscode/
+.idea/
+*.iml
+.claude/
+.DS_Store
+Thumbs.db

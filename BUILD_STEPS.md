@@ -11,7 +11,7 @@ The step texts below are copied unchanged from the portfolio tracker. Where they
 
 Step 1 (Kickoff & plan) is done: its output is PLAN.md.
 
-## - [ ] Step 2: Repo setup
+## - [x] Step 2: Repo setup
 
 Read PLAN.md and CLAUDE.md first, and follow them. If anything below conflicts with PLAN.md, PLAN.md wins. Commit and push after each completed task.
 
