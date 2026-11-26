@@ -22,4 +22,4 @@ Plain-English notes on what was built and why it matters.
 
 Concept to read: reproducible research records. Reading: Sandve et al., "Ten Simple Rules for Reproducible Computational Research" (2013).
 
-How to check: `ruff check .`, `ruff format --check .` and `pytest` (12 tests) pass on Windows. Not yet run: installing the requirements into a fresh environment, the Docker build, the pre-commit hooks and the CI workflow. `sqlite-vec` is not installed on the development laptop yet.
+How to check: `ruff check .`, `ruff format --check .` and `pytest` (12 tests) pass on Windows. The first CI run (commit 7ba97b6) also passed on Linux: a fresh install of the requirements, lint, tests, the Docker build, and the container check with no network. Not yet run: a fresh install on Windows, a local Docker build and the pre-commit hooks. `sqlite-vec` is not installed on the development laptop yet.
