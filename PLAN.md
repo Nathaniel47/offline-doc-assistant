@@ -30,7 +30,7 @@ Environment variables: `OFFLINEDOC_DATA_DIR`, `OFFLINEDOC_MODELS_DIR`, `OFFLINED
 flowchart TB
   subgraph BUILD[Build time: laptop, network used once for downloads]
     PDF[Public PDFs<br/>manifest: URL, SHA-256, licence] --> EX[Extract and clean<br/>text per page]
-    EX --> CH[Chunker<br/>heading-aware, ~300 tokens]
+    EX --> CH[Chunker<br/>by article, ~300 tokens]
     CH --> EMB1[Embedder<br/>bge-small GGUF]
     EMB1 --> DB[(index.sqlite<br/>chunks, pages, vectors)]
   end
@@ -58,7 +58,7 @@ flowchart TB
 ```
 
 - **Ingest** (`offlinedoc/ingest/`): downloads the files listed in `data/manifest.json` (only after the user approves them), checks each SHA-256, extracts text page by page, removes repeated headers, footers and hyphenation breaks. PDFs are not committed.
-- **Chunker** (`offlinedoc/ingest/chunk.py`): splits on headings and paragraphs to about 300 tokens with a small overlap, keeping document, section and page for citations. The size leaves room under the embedder's 512-token limit.
+- **Chunker** (`offlinedoc/ingest/articles.py`, `chunk.py`): splits the text into the preamble, articles, transitional-provision sections and oaths, then cuts long ones at clause boundaries to about 300 tokens with a small overlap. A chunk never crosses an article, and keeps its article heading, chapter and page for citations. The size leaves room under the embedder's 512-token limit.
 - **Index** (`offlinedoc/index/`): embeds the chunks, writes `index.sqlite` plus a meta table (embedder file hash, dimensions, chunker settings, git commit). Both runtimes refuse an index whose embedder hash differs from theirs.
 - **Retriever** (`offlinedoc/retrieval/`): dense top-k, plus a BM25 keyword retriever as the baseline.
 - **LLM client** (`offlinedoc/llm/`): starts or connects to `llama-server` on localhost, fixed seed, temperature 0, thinking mode off, records timings. A fake backend keeps tests and CI free of model files.
@@ -124,7 +124,7 @@ Rough memory guide, **an estimate to be replaced by measurement**: model file, p
 ```
 offline-doc-assistant/
 ├── offlinedoc/
-│   ├── ingest/       # download.py, extract.py, clean.py, chunk.py
+│   ├── ingest/       # download.py, extract.py, clean.py, articles.py, chunk.py
 │   ├── index/        # embed.py, build.py, schema.py
 │   ├── retrieval/    # dense.py, bm25.py
 │   ├── llm/          # server.py, client.py, fake.py
@@ -203,9 +203,11 @@ The release shown is the newest on the day of checking. One tag is chosen in wee
 
 **Document**
 
-One document: the **Constitution of the Republic of Ghana, 1992, as amended to 1996**. Copy to be used: [ConstitutionNet's PDF](https://constitutionnet.org/sites/default/files/Ghana%20Constitution.pdf), 0.62 MB, described in search results as the Constitution with the 1996 Amendment Act. Its contents are not yet checked.
+One document: the **Constitution of the Republic of Ghana, 1992, as amended to 1996**. Copy to be used: [ConstitutionNet's PDF](https://constitutionnet.org/sites/default/files/Ghana%20Constitution.pdf), 0.62 MB, Downloaded with the owner's approval on 2026-11-26; its SHA-256 is pinned in `data/manifest.json`.
 
-- **Reuse:** [section 8 of the Copyright Act, 2005 (Act 690), on WIPO Lex](https://www.wipo.int/wipolex/en/text/493475) says copyright does not vest in anyone in an enactment, and makes the President trustee for the public. No condition of use appears in that section. **Not confirmed:** that "enactment" in this Act includes the Constitution (no definition was found in the text read), and whether the host adds terms to its copy. This is a reading of the sources, not legal advice.
+- **What the file contains:** 161 pages. All 299 articles are present in number order, with 37 transitional-provision sections and 12 oaths. Nine articles (8, 9, 112, 114, 166, 199, 201, 206, 211) carry bracketed 1996 changes. The cover mentions the amendment Act and a background paper, but neither text is in this file. The file also has an editor's note, contents lists, the 1992 promulgation law and endnotes, and its last page names Oceana, a legal publisher. Only the preamble, articles, schedule sections and oaths are used.
+- **Errors seen in this copy:** the headings over articles 128 and 286 differ from its own contents list and do not fit their text; article 56 stops mid-sentence; article 141 has no closing full stop; at least one pair of words is run together ("levywar"). The text is used as it stands. It has not been compared with an official printed copy, so there may be errors that no check here finds.
+- **Reuse:** [section 8 of the Copyright Act, 2005 (Act 690), on WIPO Lex](https://www.wipo.int/wipolex/en/text/493475) says copyright does not vest in anyone in an enactment, and makes the President trustee for the public. No condition of use appears in that section. **Not confirmed:** that "enactment" in this Act includes the Constitution (no definition was found in the text read), and whether the host website adds terms. The file states no terms of use. The Oceana name suggests that a publisher prepared this edition; its added material is left out, and whether it claims any rights in the edition is unknown. This is a reading of the sources, not legal advice.
 - **Copies not used:** Constitute Project (its site terms prohibit commercial use). GhaLII refused the fetch (403) and the Local Government Service site had an expired certificate, so neither was read. The Judicial Service site shows the text as separate web pages and states "All Rights Reserved".
 - **Currency:** a search on 2026-11-26 found a constitutional review in progress and no sign that an amendment has been enacted since 1996, which is not proof. The app and README name the version and say it is not legal advice.
 - **What changes in the design:** chunk and cite by **article** (and page), and split dev and test by article. Articles that refer to each other ("subject to article ...") and near-identical rules for different offices make retrieval and drafting harder. Numbers are often written as words, which the scorer must handle. Models may have seen this text in training, so the closed-book baseline matters more.
@@ -229,7 +231,7 @@ A related first check on data: confirm each document's terms and that its text e
 - Brute-force cosine search on the phone instead of depending on a native SQLite extension.
 - Eight model and quantization configurations instead of every combination.
 - Quality measured off-device, with a parity subset on the devices.
-- Text-only ingest: no OCR, and table-heavy pages are excluded and counted in the data report.
+- Text-only ingest, no OCR. The parser is written for this document's layout and stops if the article, schedule or oath counts differ from the manifest.
 - No chat history, no reranker and no hybrid search unless dev retrieval results show they are needed.
 
 ## Concepts (plain language + one reading each)

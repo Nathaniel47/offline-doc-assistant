@@ -2,7 +2,7 @@
 
 Ask questions about the 1992 Constitution of Ghana and get a cited answer from a small quantized model, with no network, on a laptop and an Android phone.
 
-> **Status:** repository setup (Step 2). The assistant does not answer questions yet. See [PLAN.md](PLAN.md).
+> **Status:** data pipeline (Step 3, in progress): the text is processed, the question set is not built yet. The assistant does not answer questions yet. See [PLAN.md](PLAN.md).
 
 ## Planned features
 
@@ -60,6 +60,27 @@ docker compose run --rm --build assistant
 
 The build needs a network connection; the container runs without one. For now it only runs `doctor`.
 
+## Data pipeline
+
+```bash
+python -m offlinedoc.ingest.download          # lists the file and downloads nothing
+python -m offlinedoc.ingest.download --yes    # downloads it and checks its SHA-256
+python -m offlinedoc.ingest.pipeline
+python -m offlinedoc.questions.split sections
+python -m offlinedoc.ingest.report            # writes results/data_report.md
+python -m offlinedoc.questions.draft prompts
+```
+
+Then run `notebooks/draft_questions.ipynb` on a GPU (Colab or Kaggle), save its output as `data/interim/drafts_raw.jsonl`, and:
+
+```bash
+python -m offlinedoc.questions.draft filter
+python -m offlinedoc.questions.review
+python -m offlinedoc.questions.split questions
+```
+
+The notebook has not been run yet.
+
 ## llama.cpp and models
 
 Neither is in this repository. `doctor` lists them as missing until you set `OFFLINEDOC_LLAMA_SERVER` and put `.gguf` files in `models/`. Download instructions, licences and checksums come with the step that first uses them; the candidates are in [PLAN.md](PLAN.md), section 6.
@@ -75,6 +96,6 @@ pre-commit install
 
 ## Licences of documents and models
 
-The document is the Constitution of the Republic of Ghana, 1992, as amended to 1996. The basis for reusing it, and what is still unconfirmed, is in [PLAN.md](PLAN.md), section 6. The PDF is not in this repository.
+The document is the Constitution of the Republic of Ghana, 1992, as amended to 1996. The copy used is [ConstitutionNet's PDF](https://constitutionnet.org/sites/default/files/Ghana%20Constitution.pdf). The reuse basis is [section 8 of the Copyright Act, 2005 (Act 690)](https://www.wipo.int/wipolex/en/text/493475), under which copyright does not vest in anyone in an enactment. Whether that covers the Constitution is not confirmed, and the host's terms are not checked. The copy has some transcription errors. Details are in [PLAN.md](PLAN.md), section 6. The PDF is not in this repository.
 
 This demo is not legal advice, and its text may not reflect later amendments.

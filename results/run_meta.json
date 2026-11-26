@@ -1,0 +1,14 @@
+{
+  "ingest": {
+    "chunk_tokens": 300,
+    "chunk_overlap_tokens": 40,
+    "documents": {
+      "gh-constitution": "cd5a532022fa7b24b39db20096fcc6caad66b22c3e2a90e81fed46b2cd19f9b1"
+    },
+    "pages": 161,
+    "chunks": 444,
+    "platform": "Windows-10-10.0.26100-SP0",
+    "git_commit": "37791a8dae3f607de746a865fbce4238cf93c128",
+    "git_dirty": false
+  }
+}

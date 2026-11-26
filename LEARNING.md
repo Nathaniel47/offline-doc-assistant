@@ -27,8 +27,15 @@ How to check: `ruff check .`, `ruff format --check .` and `pytest` (12 tests) pa
 ## Step 3: Data pipeline (in progress)
 
 - **Corpus.** The assistant now covers one document, the 1992 Constitution of Ghana as amended to 1996. A single legal text is a clear, useful demo, but results on it say little about other kinds of document.
-- **Ingest.** The download script only lists files unless given `--yes`, and records each file's SHA-256 fingerprint, so a silently replaced file is caught. Text is cleaned (page headers, words split across lines), pages that are mostly tables or contents lists are marked, and the rest is cut into chunks that never cross a section.
-- **Questions.** A model that is not being tested drafts them, automatic checks drop weak drafts (for example, a quote that is not really in the source), and a person reviews the rest.
-- **Why split by section.** If dev and test questions came from the same passage, tuning on dev would quietly teach the system the test.
+- **Ingest.** The download script only lists files unless given `--yes`, and records the file's SHA-256 fingerprint, so a silently replaced file is caught.
+- **Splitting by article.** The first version guessed where sections began from short capitalised lines. Real legal text has numbered articles, so the parser now follows the numbers and insists they run from 1 to 299 with no gaps. If a heading is missed, ingest stops instead of quietly gluing two articles together. A wrapped line such as "(2) of this article" is the kind of thing that fools simpler patterns.
+- **What is left out.** The cover, editor's note, contents lists, promulgation law and endnotes are not the Constitution. Chapter titles and subheadings are removed from article text, and the brackets marking 1996 changes are removed but remembered.
+- **Reading the real file mattered.** Made-up test text did not predict subheadings that wrap or end in a full stop, and the copy itself has mistakes (two wrong headings, one article cut off mid-sentence). Passing counts show every article was found, not that every word is right.
+- **Chunks.** 444 chunks from 349 sections, median about 143 estimated tokens. Many articles are very short, so drafting now accepts chunks from 40 tokens (it was 120, which would have left too few).
+- **Questions.** A model that is not being tested drafts them, automatic checks drop weak drafts (for example, a quote that is not really in the source, or a question that names an article number, which would turn retrieval into number matching), and a person reviews the rest.
+- **Why split by section.** If dev and test questions came from the same article, tuning on dev would quietly teach the system the test.
+- **A risk with one document.** A drafted "unanswerable" question may be answered by some other article. The review tool shows the closest passages, but word overlap can miss one, so the reviewer needs to search before accepting.
 
-How to check: `pytest`. So far everything has run only on made-up text.
+Concept to read: how to build a question set with unanswerable items. Reading: Rajpurkar et al., "Know What You Don't Know: Unanswerable Questions for SQuAD" (2018).
+
+How to check: `pytest`, then the pipeline commands in the README and `results/data_report.md`. The pipeline has run on the real file. The drafting notebook has not been run, so no questions exist yet and the automatic filters have not seen real model output.
