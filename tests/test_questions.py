@@ -69,6 +69,10 @@ def test_bad_drafts_are_rejected_with_a_reason():
     assert "question refers to the source text" in reasons(
         question="According to the passage, how long is allowed for reporting?"
     )
+    for wording in ("article 19", "this clause"):
+        assert "question names an article or clause" in reasons(
+            question=f"What time limit does {wording} set for reporting an injury?"
+        )
     assert "question gives away a key fact" in reasons(
         question="Must an employer report a specified injury within 10 days?"
     )
@@ -182,6 +186,7 @@ def test_prompts_cover_both_kinds_and_quote_the_chunk():
     rows = draft.build_prompts([chunk()], {"d": "A guide"}, seed=42)
     assert [r["kind"] for r in rows] == ["answerable", "unanswerable"]
     assert all(TEXT in r["prompt"] and "A guide" in r["prompt"] for r in rows)
+    assert all('under the heading "Reporting"' in r["prompt"] for r in rows)
 
 
 def test_report_renders_without_questions():

@@ -5,7 +5,17 @@ from pathlib import Path
 
 from offlinedoc import config
 
-REQUIRED = ("id", "title", "publisher", "url", "licence", "licence_url", "attribution", "bytes")
+REQUIRED = (
+    "id",
+    "title",
+    "publisher",
+    "url",
+    "licence",
+    "licence_url",
+    "attribution",
+    "bytes",
+    "structure",
+)
 
 
 def path() -> Path:

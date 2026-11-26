@@ -14,6 +14,13 @@ _REFERS_TO_SOURCE = re.compile(
     re.IGNORECASE,
 )
 
+# A question that names a provision by number tests string matching, not understanding.
+_NAMES_A_PROVISION = re.compile(
+    r"\b(article|clause|section|paragraph|chapter)s?\s*\(?\d|"
+    r"\bthis (article|clause|section|paragraph|chapter|schedule)\b",
+    re.IGNORECASE,
+)
+
 
 def _valid_groups(groups) -> bool:
     return (
@@ -44,6 +51,8 @@ def problems(item: dict, chunks: list[dict]) -> list[str]:
     found = []
     if _REFERS_TO_SOURCE.search(question):
         found.append("question refers to the source text")
+    if _NAMES_A_PROVISION.search(question):
+        found.append("question names an article or clause")
     chunk = next(c for c in chunks if c["chunk_id"] == item["chunk_id"])
     if item["type"] == "unanswerable":
         return found

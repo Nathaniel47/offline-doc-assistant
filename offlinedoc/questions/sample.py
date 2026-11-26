@@ -4,7 +4,7 @@ import math
 import random
 from collections import defaultdict
 
-MIN_TOKENS = 120
+MIN_TOKENS = 40  # many articles are a single short clause
 
 
 def quotas(sizes: dict[str, int], total: int) -> dict[str, int]:

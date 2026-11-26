@@ -16,13 +16,14 @@ UNANSWERABLE_DRAFTS = 90
 
 _RULES = """- The question must make sense on its own to someone who has not seen the passage.
   Name the subject. Never write "the passage", "this text", "the document" or "above".
+- Do not mention article, clause or section numbers in the question.
 - Do not copy a whole sentence from the passage into the question.
 - Reply with one JSON object and nothing else."""
 
 ANSWERABLE = (
     """Write one question that a member of the public might ask, answered by the passage below.
 
-Passage (from "{title}"):
+Passage (from "{title}", under the heading "{heading}"):
 \"\"\"{text}\"\"\"
 
 Rules:
@@ -45,7 +46,7 @@ UNANSWERABLE = (
     """Write one question on the same topic as the passage below that the passage does NOT answer.
 It should sound like something the document might cover, but the answer must not be in it.
 
-Passage (from "{title}"):
+Passage (from "{title}", under the heading "{heading}"):
 \"\"\"{text}\"\"\"
 
 Rules:
@@ -72,7 +73,11 @@ def build_prompts(chunks: list[dict], titles: dict[str, str], seed: int) -> list
                     "prompt_id": f"{kind}:{chunk['chunk_id']}",
                     "chunk_id": chunk["chunk_id"],
                     "kind": kind,
-                    "prompt": template.format(title=titles[chunk["doc_id"]], text=chunk["text"]),
+                    "prompt": template.format(
+                        title=titles[chunk["doc_id"]],
+                        heading=chunk["heading"],
+                        text=chunk["text"],
+                    ),
                 }
             )
     return rows
@@ -104,7 +109,12 @@ def to_item(row: dict, chunk: dict) -> dict | None:
         "question": reply.get("question"),
         "reference_answer": reply.get("answer") if answerable else None,
         "key_facts": reply.get("key_facts") if answerable else [],
-        "evidence": {"doc_id": chunk["doc_id"], "page": chunk["page_start"], "quote": quote}
+        "evidence": {
+            "doc_id": chunk["doc_id"],
+            "heading": chunk["heading"],
+            "page": chunk["page_start"],
+            "quote": quote,
+        }
         if answerable
         else None,
         "chunk_id": chunk["chunk_id"],

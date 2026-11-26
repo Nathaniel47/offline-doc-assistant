@@ -12,9 +12,9 @@ from pathlib import Path
 
 from offlinedoc import config, jsonl
 from offlinedoc.ingest import manifest
+from offlinedoc.questions.sample import MIN_TOKENS
 from offlinedoc.textnorm import normalise
 
-SHORT_TOKENS = 120
 SAMPLE_CHARS = 320
 
 
@@ -47,8 +47,8 @@ def quality_counts(chunks: list[dict]) -> dict[str, int]:
     texts = Counter(normalise(c["text"]) for c in chunks)
     return {
         "chunks with no heading": sum(not c["heading"] for c in chunks),
-        f"chunks under {SHORT_TOKENS} estimated tokens": sum(
-            c["tokens"] < SHORT_TOKENS for c in chunks
+        f"chunks under {MIN_TOKENS} estimated tokens (not drafted from)": sum(
+            c["tokens"] < MIN_TOKENS for c in chunks
         ),
         "chunks spanning more than one page": sum(c["page_end"] > c["page_start"] for c in chunks),
         "chunks whose text appears more than once": sum(n for n in texts.values() if n > 1),

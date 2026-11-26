@@ -1,4 +1,4 @@
-"""Split cleaned pages into sections and then into chunks of about the target size.
+"""Cut each section of the document into chunks of about the target size.
 
 Token counts here are estimates from word and punctuation counts. Step 4 checks them against the
 embedder's own tokenizer.
@@ -7,66 +7,36 @@ embedder's own tokenizer.
 import re
 from dataclasses import asdict, dataclass
 
-MAX_HEADING_WORDS = 10
-MIN_SECTION_TOKENS = 120
+from offlinedoc.ingest.articles import Section
+
+# "(1)", "(a)", "(ii)" or a quoted definition, at the start of a line
+_CLAUSE = re.compile(r"\((\d{1,2}|[a-z]{1,4})\) |“")
+_CLAUSE_BEFORE = (";", ":", "—", ".", " or", " and")
 
 
 def estimate_tokens(text: str) -> int:
     return round(len(re.findall(r"\w+|[^\w\s]", text)) * 1.1)
 
 
-def is_heading(line: str, previous: str) -> bool:
-    """A short capitalised line, without closing punctuation, that starts a new thought."""
-    words = line.split()
-    if not words or len(words) > MAX_HEADING_WORDS or len(line) > 80:
-        return False
-    if not line[0].isupper() or line[-1] in ".,;:-)" or not re.search(r"[A-Za-z]{3}", line):
-        return False
-    if sum(c.isdigit() for c in line) > len(line) * 0.2:
-        return False
-    return previous == "" or previous[-1] in ".?!:"
+def _blocks(section: Section) -> list[list[tuple[int, str]]]:
+    """Runs of lines that begin at a clause, so chunks can break between clauses.
 
-
-@dataclass
-class Section:
-    heading: str
-    lines: list[tuple[int, str]]  # (page number, text)
-
-    @property
-    def tokens(self) -> int:
-        return estimate_tokens(" ".join(text for _, text in self.lines))
-
-
-def sections(pages: list[tuple[int, str]]) -> list[Section]:
-    """Group lines under headings. Very short sections are merged into the one before."""
-    found: list[Section] = [Section("", [])]
+    A wrapped line can also begin with "(2)", so the line before has to end like a clause.
+    """
+    blocks: list[list[tuple[int, str]]] = []
     previous = ""
-    for number, text in pages:
-        for line in text.split("\n"):
-            if not line:
-                continue
-            if is_heading(line, previous):
-                found.append(Section(line, []))
-            else:
-                found[-1].lines.append((number, line))
-            previous = line
-    merged: list[Section] = []
-    for section in found:
-        if not section.lines:
-            continue
-        if merged and section.tokens < MIN_SECTION_TOKENS:
-            first_page = section.lines[0][0]
-            title = [(first_page, section.heading)] if section.heading else []
-            merged[-1].lines.extend(title + section.lines)
-        else:
-            merged.append(section)
-    return merged
+    for page, line in section.lines:
+        if not blocks or (_CLAUSE.match(line) and previous.endswith(_CLAUSE_BEFORE)):
+            blocks.append([])
+        blocks[-1].append((page, line))
+        previous = line
+    return blocks
 
 
-def _sentences(section: Section) -> list[tuple[int, str]]:
+def _sentences(lines: list[tuple[int, str]]) -> list[tuple[int, str]]:
     """Sentences with the page each one starts on."""
     text, marks = "", []
-    for page, line in section.lines:
+    for page, line in lines:
         marks.append((len(text), page))
         text += line + " "
     result = []
@@ -94,6 +64,8 @@ class Chunk:
     doc_id: str
     section_id: str
     heading: str
+    chapter: str
+    amended: bool
     page_start: int
     page_end: int
     tokens: int
@@ -103,14 +75,16 @@ class Chunk:
         return asdict(self)
 
 
-def chunk_document(
-    doc_id: str, pages: list[tuple[int, str]], target: int, overlap: int
-) -> list[Chunk]:
-    """Chunk page by page text. A chunk never crosses a section, so a split never leaks."""
+def chunk_document(doc_id: str, parts: list[Section], target: int, overlap: int) -> list[Chunk]:
+    """A chunk never crosses a section, so each cites one article and splits cannot leak."""
     chunks: list[Chunk] = []
-    for section_index, section in enumerate(sections(pages)):
-        section_id = f"{doc_id}:s{section_index:03d}"
-        units = [u for s in _sentences(section) for u in _split_long(*s, target)]
+    for section in parts:
+        units = [
+            unit
+            for block in _blocks(section)
+            for sentence in _sentences(block)
+            for unit in _split_long(*sentence, target)
+        ]
         start = 0
         while start < len(units):
             end, size = start, 0
@@ -124,8 +98,10 @@ def chunk_document(
                 Chunk(
                     f"{doc_id}:c{len(chunks):04d}",
                     doc_id,
-                    section_id,
+                    f"{doc_id}:{section.key}",
                     section.heading,
+                    section.chapter,
+                    section.amended,
                     units[start][0],
                     units[end - 1][0],
                     estimate_tokens(text),

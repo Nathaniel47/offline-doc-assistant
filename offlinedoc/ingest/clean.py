@@ -1,4 +1,4 @@
-"""Tidy extracted page text and flag pages that are not usable prose."""
+"""Tidy extracted page text."""
 
 import re
 import unicodedata
@@ -7,11 +7,8 @@ from collections import Counter
 EDGE_LINES = 3
 MIN_REPEAT_PAGES = 3
 REPEAT_SHARE = 0.4
-MIN_PROSE_WORDS = 40
-MAX_NUMERIC_SHARE = 0.35
 
 _PAGE_COUNTER = re.compile(r"\bpage\s+\d+(\s+of\s+\d+)?\b", re.IGNORECASE)
-_DOT_LEADER = re.compile(r"(\.\s?){5,}")
 
 
 def normalise(text: str) -> str:
@@ -65,16 +62,3 @@ def clean_pages(pages: list[str]) -> list[str]:
     pages = remove_running_lines([normalise(page) for page in pages])
     words = vocabulary(pages)
     return [join_hyphenated(page, words) for page in pages]
-
-
-def page_problem(text: str) -> str | None:
-    """Why a page should be left out, or None if it looks like prose."""
-    tokens = text.split()
-    if len(tokens) < MIN_PROSE_WORDS:
-        return "too little text"
-    if len(_DOT_LEADER.findall(text)) >= 5:
-        return "contents or index page"
-    numeric = sum(1 for token in tokens if re.fullmatch(r"[$£]?[\d.,]+%?[)\].,;:]?", token))
-    if numeric / len(tokens) > MAX_NUMERIC_SHARE:
-        return "mostly numbers (table)"
-    return None

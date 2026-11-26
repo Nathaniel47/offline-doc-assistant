@@ -7,12 +7,13 @@
       "publisher": "Republic of Ghana; this copy is hosted by ConstitutionNet",
       "licence": "Copyright Act 2005 (Act 690), section 8",
       "licence_url": "https://www.wipo.int/wipolex/en/text/493475",
-      "licence_note": "Section 8 says copyright does not vest in anyone in an enactment; the President is trustee for the public. The Act text read does not say in so many words that this covers the Constitution. The terms of the hosting copy are not yet checked.",
+      "licence_note": "Section 8 says copyright does not vest in anyone in an enactment; the President is trustee for the public. The Act text read does not say in so many words that this covers the Constitution. The downloaded file states no terms of use. Its last page names Oceana, a legal publisher, so its editor's note, cover and endnotes are left out of the text used. The host website's terms are not checked.",
       "attribution": "Constitution of the Republic of Ghana, 1992, as amended to 1996",
       "page_url": "https://constitutionnet.org/sites/default/files/Ghana%20Constitution.pdf",
       "url": "https://constitutionnet.org/sites/default/files/Ghana%20Constitution.pdf",
       "bytes": 621718,
-      "sha256": null
+      "structure": { "articles": 299, "schedule_sections": 37, "oaths": 12 },
+      "sha256": "cd5a532022fa7b24b39db20096fcc6caad66b22c3e2a90e81fed46b2cd19f9b1"
     }
   ]
 }
