@@ -1,0 +1,109 @@
+{
+  "checked": "2026-11-26",
+  "documents": [
+    {
+      "id": "indg36",
+      "title": "Working with display screen equipment (DSE): A brief guide",
+      "edition": "INDG36(rev4)",
+      "publisher": "Health and Safety Executive (UK)",
+      "licence": "OGL-UK-3.0",
+      "licence_url": "https://www.hse.gov.uk/help/copyright.htm",
+      "attribution": "Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence",
+      "page_url": "https://www.hse.gov.uk/pubns/indg36.htm",
+      "url": "https://www.hse.gov.uk/pubns/indg36.pdf",
+      "bytes": 260710,
+      "sha256": null
+    },
+    {
+      "id": "indg143",
+      "title": "Manual handling at work: A brief guide",
+      "edition": "INDG143(rev4)",
+      "publisher": "Health and Safety Executive (UK)",
+      "licence": "OGL-UK-3.0",
+      "licence_url": "https://www.hse.gov.uk/help/copyright.htm",
+      "attribution": "Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence",
+      "page_url": "https://www.hse.gov.uk/pubns/indg143.htm",
+      "url": "https://www.hse.gov.uk/pubns/indg143.pdf",
+      "bytes": 1009633,
+      "sha256": null
+    },
+    {
+      "id": "indg214",
+      "title": "First aid at work: Your questions answered",
+      "edition": "INDG214(rev2)",
+      "publisher": "Health and Safety Executive (UK)",
+      "licence": "OGL-UK-3.0",
+      "licence_url": "https://www.hse.gov.uk/help/copyright.htm",
+      "attribution": "Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence",
+      "page_url": "https://www.hse.gov.uk/pubns/indg214.htm",
+      "url": "https://www.hse.gov.uk/pubns/indg214.pdf",
+      "bytes": 162008,
+      "sha256": null
+    },
+    {
+      "id": "indg225",
+      "title": "Preventing slips and trips at work: A brief guide",
+      "edition": "INDG225(rev2)",
+      "publisher": "Health and Safety Executive (UK)",
+      "licence": "OGL-UK-3.0",
+      "licence_url": "https://www.hse.gov.uk/help/copyright.htm",
+      "attribution": "Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence",
+      "page_url": "https://www.hse.gov.uk/pubns/indg225.htm",
+      "url": "https://www.hse.gov.uk/pubns/indg225.pdf",
+      "bytes": 241759,
+      "sha256": null
+    },
+    {
+      "id": "indg244",
+      "title": "Workplace health, safety and welfare: A short guide for managers",
+      "edition": "INDG244(rev2)",
+      "publisher": "Health and Safety Executive (UK)",
+      "licence": "OGL-UK-3.0",
+      "licence_url": "https://www.hse.gov.uk/help/copyright.htm",
+      "attribution": "Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence",
+      "page_url": "https://www.hse.gov.uk/pubns/indg244.htm",
+      "url": "https://www.hse.gov.uk/pubns/indg244.pdf",
+      "bytes": 109628,
+      "sha256": null
+    },
+    {
+      "id": "indg401",
+      "title": "Working at height: A brief guide",
+      "edition": "INDG401(rev2)",
+      "publisher": "Health and Safety Executive (UK)",
+      "licence": "OGL-UK-3.0",
+      "licence_url": "https://www.hse.gov.uk/help/copyright.htm",
+      "attribution": "Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence",
+      "page_url": "https://www.hse.gov.uk/pubns/indg401.htm",
+      "url": "https://www.hse.gov.uk/pubns/indg401.pdf",
+      "bytes": 250410,
+      "sha256": null
+    },
+    {
+      "id": "indg453",
+      "title": "Reporting accidents and incidents at work: A brief guide to RIDDOR 2013",
+      "edition": "INDG453(rev1)",
+      "publisher": "Health and Safety Executive (UK)",
+      "licence": "OGL-UK-3.0",
+      "licence_url": "https://www.hse.gov.uk/help/copyright.htm",
+      "attribution": "Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence",
+      "page_url": "https://www.hse.gov.uk/pubns/indg453.htm",
+      "url": "https://www.hse.gov.uk/pubns/indg453.pdf",
+      "bytes": 321956,
+      "sha256": null
+    },
+    {
+      "id": "irs-p17",
+      "title": "Publication 17, Your Federal Income Tax",
+      "edition": "2025",
+      "publisher": "Internal Revenue Service (US)",
+      "licence": "IRS reprint statement",
+      "licence_url": "https://www.irs.gov/publications/p17",
+      "attribution": "Source: Internal Revenue Service, Publication 17, Your Federal Income Tax (2025)",
+      "page_url": "https://www.irs.gov/forms-pubs/about-publication-17",
+      "url": "https://www.irs.gov/pub/irs-pdf/p17.pdf",
+      "bytes": 3088632,
+      "sha256": null
+    }
+  ]
+}
