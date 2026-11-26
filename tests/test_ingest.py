@@ -193,3 +193,11 @@ def test_pipeline_marks_unused_pages_and_is_repeatable():
     records, chunks = pipeline.process("d", pages, Config(), EXPECTED)
     assert [r["excluded"] for r in records] == ["outside the Constitution text", None]
     assert chunks == pipeline.process("d", pages, Config(), EXPECTED)[1]
+
+
+def test_heading_corrections_keep_the_label_and_reject_unknown_sections():
+    sections = _sample()
+    articles.correct_headings(sections, {"art-004": "THE RIGHT TITLE"})
+    assert sections[4].heading == "Article 4: THE RIGHT TITLE"
+    with pytest.raises(ValueError, match="unknown"):
+        articles.correct_headings(sections, {"art-900": "X"})

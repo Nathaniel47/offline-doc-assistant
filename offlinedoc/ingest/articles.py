@@ -129,6 +129,17 @@ def parse(pages: list[tuple[int, str]]) -> list[Section]:
     return [s for s in found if s.lines]
 
 
+def correct_headings(sections: list[Section], corrections: dict[str, str]) -> None:
+    """Replace titles that the copy gets wrong, keeping the "Article N" label."""
+    by_key = {section.key: section for section in sections}
+    unknown = set(corrections) - set(by_key)
+    if unknown:
+        raise ValueError(f"heading corrections for unknown sections: {sorted(unknown)}")
+    for key, title in corrections.items():
+        label = by_key[key].heading.split(": ", 1)[0]
+        by_key[key].heading = f"{label}: {title}"
+
+
 def check_counts(sections: list[Section], expected: dict[str, int]) -> None:
     got = {
         "articles": sum(s.key.startswith("art-") for s in sections),

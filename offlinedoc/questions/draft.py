@@ -61,7 +61,11 @@ JSON fields:
 )
 
 
-def build_prompts(chunks: list[dict], titles: dict[str, str], seed: int) -> list[dict]:
+def build_prompts(
+    chunks: list[dict], titles: dict[str, str], seed: int, skip: frozenset[str] = frozenset()
+) -> list[dict]:
+    """`skip` holds section ids with faulty source text; they stay searchable but unasked."""
+    chunks = [c for c in chunks if c["section_id"] not in skip]
     rows = []
     for kind, template, total, offset in (
         ("answerable", ANSWERABLE, ANSWERABLE_DRAFTS, 0),
@@ -149,8 +153,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.action == "prompts":
         from offlinedoc.ingest import manifest
 
-        titles = {d["id"]: d["title"] for d in manifest.load()}
-        rows = build_prompts(chunks, titles, config.Config().seed)
+        documents = manifest.load()
+        titles = {d["id"]: d["title"] for d in documents}
+        skip = frozenset(f"{d['id']}:{key}" for d in documents for key in d.get("no_drafting", {}))
+        unknown = skip - {c["section_id"] for c in chunks}
+        if unknown:
+            print(f"no_drafting names unknown sections: {sorted(unknown)}")
+            return 1
+        rows = build_prompts(chunks, titles, config.Config().seed, skip)
         jsonl.write(interim / "prompts.jsonl", rows)
         print(f"{len(rows)} prompts: {dict(Counter(r['kind'] for r in rows))}")
         return 0

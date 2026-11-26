@@ -7,12 +7,17 @@ from offlinedoc.ingest import articles, chunk, clean, extract, manifest
 
 
 def process(
-    doc_id: str, raw_pages: list[str], settings: config.Config, structure: dict[str, int]
+    doc_id: str,
+    raw_pages: list[str],
+    settings: config.Config,
+    structure: dict[str, int],
+    corrections: dict[str, str] | None = None,
 ) -> tuple[list, list]:
     """Return (page records, chunk records) for one document."""
     cleaned = clean.clean_pages(raw_pages)
     sections = articles.parse(list(enumerate(cleaned, start=1)))
     articles.check_counts(sections, structure)
+    articles.correct_headings(sections, corrections or {})
     used = {page for section in sections for page, _ in section.lines}
     pages = [
         {
@@ -45,7 +50,11 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         hashes[document["id"]] = digest
         pages, chunks = process(
-            document["id"], extract.extract_pages(path), settings, document["structure"]
+            document["id"],
+            extract.extract_pages(path),
+            settings,
+            document["structure"],
+            document.get("heading_corrections"),
         )
         all_pages += pages
         all_chunks += chunks
