@@ -71,7 +71,7 @@ python -m offlinedoc.ingest.report            # writes results/data_report.md
 python -m offlinedoc.questions.draft prompts
 ```
 
-Then run `notebooks/draft_questions.ipynb` on a GPU (Colab or Kaggle), save its output as `data/interim/drafts_raw.jsonl`, and:
+Then run `notebooks/draft_questions.ipynb` on a Colab T4 GPU, save its output as `data/interim/drafts_raw.jsonl`, and:
 
 ```bash
 python -m offlinedoc.questions.draft filter
@@ -79,7 +79,7 @@ python -m offlinedoc.questions.review
 python -m offlinedoc.questions.split questions
 ```
 
-The notebook has not been run yet.
+The notebook has not completed a drafting run yet.
 
 ## llama.cpp and models
 

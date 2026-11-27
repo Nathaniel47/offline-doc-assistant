@@ -123,7 +123,7 @@ def to_item(row: dict, chunk: dict) -> dict | None:
         else None,
         "chunk_id": chunk["chunk_id"],
         "section_id": chunk["section_id"],
-        "drafted_by": {"model": row.get("model"), "revision": row.get("revision")},
+        "drafted_by": {key: row.get(key) for key in ("model", "revision", "settings")},
     }
 
 
@@ -141,6 +141,15 @@ def filter_drafts(rows: list[dict], chunks: list[dict]) -> tuple[list[dict], lis
         else:
             kept.append(item)
     return kept, rejected
+
+
+def drafting_runs(rows: list[dict]) -> list[dict]:
+    """Each distinct model and settings behind the drafts, with its row count."""
+    counts = Counter(
+        json.dumps({k: row.get(k) for k in ("model", "revision", "settings")}, sort_keys=True)
+        for row in rows
+    )
+    return [json.loads(key) | {"rows": count} for key, count in sorted(counts.items())]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -164,13 +173,18 @@ def main(argv: list[str] | None = None) -> int:
         jsonl.write(interim / "prompts.jsonl", rows)
         print(f"{len(rows)} prompts: {dict(Counter(r['kind'] for r in rows))}")
         return 0
-    kept, rejected = filter_drafts(jsonl.read(interim / "drafts_raw.jsonl"), chunks)
+    drafts = jsonl.read(interim / "drafts_raw.jsonl")
+    kept, rejected = filter_drafts(drafts, chunks)
     folder = config.data_dir() / "questions"
     jsonl.write(folder / "drafts.jsonl", kept)
     jsonl.write(interim / "rejected.jsonl", rejected)
     reasons = Counter(reason for r in rejected for reason in r["reasons"])
     meta.update_run_meta(
-        "question_filter", kept=len(kept), rejected=len(rejected), reasons=dict(reasons)
+        "question_filter",
+        kept=len(kept),
+        rejected=len(rejected),
+        reasons=dict(reasons),
+        drafting=drafting_runs(drafts),
     )
     print(f"kept {len(kept)}, rejected {len(rejected)}: {dict(reasons)}")
     return 0

@@ -214,3 +214,10 @@ def test_faulty_sections_are_never_drafted_from():
     chunks = [chunk(0), chunk(1, section=1)]
     rows = draft.build_prompts(chunks, {"d": "A guide"}, seed=42, skip=frozenset({"d:s001"}))
     assert {r["chunk_id"] for r in rows} == {"d:c0000"}
+
+
+def test_drafting_settings_are_recorded_per_distinct_run():
+    row = {"model": "m", "revision": "r", "settings": {"quantization": "a"}}
+    other = row | {"settings": {"quantization": "b"}}
+    runs = draft.drafting_runs([row, row, other])
+    assert [(r["settings"]["quantization"], r["rows"]) for r in runs] == [("a", 2), ("b", 1)]

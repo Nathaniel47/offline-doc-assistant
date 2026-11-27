@@ -95,7 +95,7 @@ Rough memory guide, **an estimate to be replaced by measurement**: model file, p
 
 **Building it**
 1. Sample chunks across documents and sections with a fixed seed.
-2. A larger model drafts question, answer, key facts and evidence quote. It should not come from a candidate's model family, to avoid favouring that family.
+2. A larger model drafts question, answer, key facts and evidence quote. It should not come from a candidate's model family, to avoid favouring that family. In use: Mistral-7B-Instruct-v0.3, loaded in 4-bit (bitsandbytes nf4) on a Colab T4; at 16-bit it did not fit the GPU and drafting was too slow. The settings are saved with every draft.
 3. Automatic filters: the quote appears verbatim in the source; the key facts appear in the quote; no "according to this passage" wording; near-duplicates removed.
 4. A person reviews **every** kept item (about 2 minutes each, roughly 8 hours for 240). Unanswerable items are checked by searching the whole corpus.
 5. Split by section, so dev and test never share evidence.
