@@ -203,7 +203,9 @@ def test_notebook_code_cells_compile():
     path = ROOT / "notebooks" / "draft_questions.ipynb"
     for cell in json.loads(path.read_text("utf-8"))["cells"]:
         if cell["cell_type"] == "code":
-            compile("".join(cell["source"]), "cell", "exec")
+            lines = "".join(cell["source"]).splitlines()
+            code = "\n".join(x for x in lines if not x.startswith(("%", "!")))
+            compile(code, "cell", "exec")
 
 
 def test_filter_rejects_unknown_type():

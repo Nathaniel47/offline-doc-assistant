@@ -19,3 +19,9 @@ One entry per decision, newest last. `PLAN.md` and `CLAUDE.md` take precedence o
 - **Options:** retry Colab later; use a hosted API (needs the user's own key and a plan change); upload to Kaggle by hand.
 - **Reasoning:** the user chose to retry Colab. A hosted API would change the plan and need the user's key, so it waits for their yes.
 - **Reverse:** say so, and the drafting step switches to the chosen option.
+
+## 2026-12-03: Install bitsandbytes 0.50.2 in the Colab session
+
+- **Options:** install it (pinned); drop 4-bit and go back to 16-bit; use a hosted API.
+- **Reasoning:** 4-bit loading raised an ImportError because Colab lacks the package. The user approved installing this one package (MIT licence, about 43 MB, from PyPI) into the Colab session only. The version is pinned and recorded with every draft.
+- **Reverse:** delete the install cell in `notebooks/draft_questions.ipynb` and load without `quantization_config`.
