@@ -25,3 +25,9 @@ One entry per decision, newest last. `PLAN.md` and `CLAUDE.md` take precedence o
 - **Options:** install it (pinned); drop 4-bit and go back to 16-bit; use a hosted API.
 - **Reasoning:** 4-bit loading raised an ImportError because Colab lacks the package. The user approved installing this one package (MIT licence, about 43 MB, from PyPI) into the Colab session only. The version is pinned and recorded with every draft.
 - **Reverse:** delete the install cell in `notebooks/draft_questions.ipynb` and load without `quantization_config`.
+
+## 2026-12-04: Save drafts to Google Drive from the Colab notebook
+
+- **Options:** Drive mount; restart as before; download partial files by hand; hosted API.
+- **Reasoning:** the Colab session ended when the browser pane closed and the unsaved drafts were lost. Drive keeps the file and lets a restarted run resume. The user approved giving the notebook Drive access.
+- **Reverse:** remove the `drive.mount` block in the first code cell of `notebooks/draft_questions.ipynb`.
