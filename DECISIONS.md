@@ -37,3 +37,9 @@ One entry per decision, newest last. `PLAN.md` and `CLAUDE.md` take precedence o
 - **Options:** rewrite the prompt and redraft; switch to a hosted drafting model; lower the 240-item target.
 - **Reasoning:** round 1 kept 45 of 320 answerable drafts (the target needs 192). Rejects showed real defects, not over-strict rules: 74 generic "what is the subject of the passage" questions, 72 quotes not in the source, 107 key facts not in the quote. The new prompt asks for the quote first, bans generic questions, gives one worked example from an invented document, and lets the model reply "none". It is run on all 349 eligible chunks with no kept answerable question, so round-1 yield (14%) and round-2 yield are measured on different mixes of chunks and are not a clean comparison. Filter rules are unchanged.
 - **Reverse:** delete the `answerable-r2:` rows from `prompts.jsonl` and `drafts_raw.jsonl` and rerun `filter`.
+
+## 2026-12-04: Run round-2 drafting on Kaggle; install bitsandbytes before any import
+
+- **Options:** wait for Colab's GPU limit to reset; Kaggle with Save & Run All; hosted API.
+- **Reasoning:** Colab refused a GPU after two long runs. The user chose Kaggle. Its "Save & Run All" runs on the server without the browser open, which avoids the session loss seen on Colab. The install cell now comes first, so no session restart is needed on either service. Kaggle has no Drive and no round-1 drafts, so it gets `data/interim/round2/prompts.jsonl` (349 prompts); its output is appended to `drafts_raw.jsonl` by hand.
+- **Reverse:** move the install cell back after the setup cell and restart once; upload the full `prompts.jsonl` instead.

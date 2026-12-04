@@ -237,6 +237,8 @@ def _write_round2(interim, chunks, titles, skip) -> int:
     lost = frozenset(c["chunk_id"] for c in chunks) - won
     extra = build_round2(chunks, titles, lost, skip)
     jsonl.write(interim / "prompts.jsonl", first + extra)
+    # Same file name in its own folder, for a runtime that has no round-1 drafts to resume from.
+    jsonl.write(interim / "round2" / "prompts.jsonl", extra)
     print(f"{len(first)} round-1 prompts kept, {len(extra)} round-2 prompts added")
     return 0
 
