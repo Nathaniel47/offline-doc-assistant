@@ -1,6 +1,7 @@
 """Automatic checks on a drafted question. A person still reviews everything that passes."""
 
 import re
+from functools import cache
 
 from offlinedoc.textnorm import contains_phrase, normalise, words
 
@@ -41,6 +42,11 @@ def _copies_source(question: str, source: str) -> bool:
     )
 
 
+@cache
+def _normalised(text: str) -> str:
+    return normalise(text)
+
+
 def problems(item: dict, chunks: list[dict]) -> list[str]:
     """Reasons to drop a draft; empty means it goes to human review."""
     question = item.get("question")
@@ -64,9 +70,10 @@ def problems(item: dict, chunks: list[dict]) -> list[str]:
     quote = (item.get("evidence") or {}).get("quote")
     if not isinstance(quote, str) or len(words(quote)) < 4:
         return [*found, "no evidence quote"]
-    if normalise(quote) not in normalise(chunk["text"]):
+    if normalise(quote) not in _normalised(chunk["text"]):
         found.append("quote is not in the source")
-    sections = {c["section_id"] for c in chunks if normalise(quote) in normalise(c["text"])}
+    needle = normalise(quote)
+    sections = {c["section_id"] for c in chunks if needle in _normalised(c["text"])}
     if len(sections) > 1:
         found.append("quote appears in more than one section")
     groups = item.get("key_facts")

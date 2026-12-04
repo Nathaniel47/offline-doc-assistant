@@ -43,3 +43,9 @@ One entry per decision, newest last. `PLAN.md` and `CLAUDE.md` take precedence o
 - **Options:** wait for Colab's GPU limit to reset; Kaggle with Save & Run All; hosted API.
 - **Reasoning:** Colab refused a GPU after two long runs. The user chose Kaggle. Its "Save & Run All" runs on the server without the browser open, which avoids the session loss seen on Colab. The install cell now comes first, so no session restart is needed on either service. Kaggle has no Drive and no round-1 drafts, so it gets `data/interim/round2/prompts.jsonl` (349 prompts); its output is appended to `drafts_raw.jsonl` by hand.
 - **Reverse:** move the install cell back after the setup cell and restart once; upload the full `prompts.jsonl` instead.
+
+## 2026-12-04: Round 3 prompt, key facts limited to the answer
+
+- **Options:** round 3 with a key-fact fix; lower the 240-item target; loosen the "gives away a key fact" filter.
+- **Reasoning:** round 2 kept 59 of 349 (total 104 answerable, 192 needed). 232 of its 290 rejects repeated words from the question in the key facts, because the model listed every phrase of the quote; real examples confirmed the filter is right. Only 74 fail on that reason alone, so the fix alone cannot reach 192 (estimate: 150 to 200 with new drafts). The user chose round 3. The filter is unchanged; it now caches normalised chunk text, which took the filter on 759 rows from over two minutes to seconds.
+- **Reverse:** drop the `answerable-r3:` rows from `prompts.jsonl` and `drafts_raw.jsonl`, and rerun `filter`.

@@ -231,3 +231,16 @@ def test_round_two_prompts_cover_only_lost_eligible_chunks():
     rows = draft.build_round2(chunks, {"d": "A guide"}, lost, skip=frozenset({"d:s003"}))
     assert [r["prompt_id"] for r in rows] == ["answerable-r2:d:c0000"]
     assert TEXT in rows[0]["prompt"] and '{"type": "none"}' in rows[0]["prompt"]
+
+
+def test_round_three_prompt_limits_key_facts_to_the_answer():
+    rows = draft.build_round2(
+        [chunk(0)],
+        {"d": "A guide"},
+        frozenset({"d:c0000"}),
+        prefix="answerable-r3",
+        template=draft.ANSWERABLE_V3,
+    )
+    assert rows[0]["prompt_id"] == "answerable-r3:d:c0000"
+    assert "must NOT appear in the question" in rows[0]["prompt"]
+    assert "must NOT appear" not in draft.ANSWERABLE_V2

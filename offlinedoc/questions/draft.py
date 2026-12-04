@@ -3,6 +3,7 @@
 python -m offlinedoc.questions.draft prompts   # then run notebooks/draft_questions.ipynb
 python -m offlinedoc.questions.draft filter
 python -m offlinedoc.questions.draft prompts2  # redraft answerable chunks that round 1 lost
+python -m offlinedoc.questions.draft prompts3  # and those that rounds 1 and 2 lost
 """
 
 import argparse
@@ -105,6 +106,22 @@ shall renew a licence every 2 years on payment of the fee." Reply:
 "answer": "Every 2 years.", "key_facts": [["every 2 years"]]}}"""
 )
 
+ROUND3_PREFIX = "answerable-r3"
+
+# Round 2 left 232 drafts whose key facts repeated words from the question; the model listed
+# every phrase of the quote. Round 3 says key facts are the answer's wording only.
+ANSWERABLE_V3 = ANSWERABLE_V2.replace(
+    "3. List key_facts: short wordings copied from the quote.",
+    "3. List key_facts: ONLY the wording that answers the question, copied from the quote.\n"
+    "   Never include words that appear in your question.",
+).replace(
+    '- Every wording in "key_facts" must appear in the quote.',
+    '- Every wording in "key_facts" must appear in the quote and must NOT appear in the question.\n'
+    "  For a question about a number, name or date, the key fact is just that number, name or"
+    " date.",
+)
+assert ANSWERABLE_V3 != ANSWERABLE_V2
+
 
 def build_prompts(
     chunks: list[dict], titles: dict[str, str], seed: int, skip: frozenset[str] = frozenset()
@@ -137,14 +154,17 @@ def build_round2(
     titles: dict[str, str],
     lost: frozenset[str],
     skip: frozenset[str] = frozenset(),
+    prefix: str = ROUND2_PREFIX,
+    template: str | None = None,
 ) -> list[dict]:
     """Prompts for every eligible chunk in `lost` (chunks with no kept answerable question)."""
+    template = template or ANSWERABLE_V2
     return [
         {
-            "prompt_id": f"{ROUND2_PREFIX}:{c['chunk_id']}",
+            "prompt_id": f"{prefix}:{c['chunk_id']}",
             "chunk_id": c["chunk_id"],
             "kind": "answerable",
-            "prompt": ANSWERABLE_V2.format(
+            "prompt": template.format(
                 title=titles[c["doc_id"]], heading=c["heading"], text=c["text"]
             ),
         }
@@ -243,14 +263,36 @@ def _write_round2(interim, chunks, titles, skip) -> int:
     return 0
 
 
+def _write_round3(interim, chunks, titles, skip) -> int:
+    """Add round-3 prompts for chunks that rounds 1 and 2 left without a kept question."""
+    earlier = [
+        r
+        for r in jsonl.read(interim / "prompts.jsonl")
+        if not r["prompt_id"].startswith(ROUND3_PREFIX)
+    ]
+    drafts = [
+        r
+        for r in jsonl.read(interim / "drafts_raw.jsonl")
+        if not r["prompt_id"].startswith(ROUND3_PREFIX)
+    ]
+    kept, _ = filter_drafts(drafts, chunks)
+    won = {k["chunk_id"] for k in kept if k["type"] != "unanswerable"}
+    lost = frozenset(c["chunk_id"] for c in chunks) - won
+    extra = build_round2(chunks, titles, lost, skip, ROUND3_PREFIX, ANSWERABLE_V3)
+    jsonl.write(interim / "prompts.jsonl", earlier + extra)
+    jsonl.write(interim / "round3" / "prompts.jsonl", extra)
+    print(f"{len(earlier)} earlier prompts kept, {len(extra)} round-3 prompts added")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prompts", "prompts2", "filter"])
+    parser.add_argument("action", choices=["prompts", "prompts2", "prompts3", "filter"])
     args = parser.parse_args(argv)
     config.load_env()
     interim = config.data_dir() / "interim"
     chunks = jsonl.read(interim / "chunks.jsonl")
-    if args.action in ("prompts", "prompts2"):
+    if args.action in ("prompts", "prompts2", "prompts3"):
         from offlinedoc.ingest import manifest
 
         documents = manifest.load()
@@ -262,6 +304,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         if args.action == "prompts2":
             return _write_round2(interim, chunks, titles, skip)
+        if args.action == "prompts3":
+            return _write_round3(interim, chunks, titles, skip)
         rows = build_prompts(chunks, titles, config.Config().seed, skip)
         jsonl.write(interim / "prompts.jsonl", rows)
         print(f"{len(rows)} prompts: {dict(Counter(r['kind'] for r in rows))}")
