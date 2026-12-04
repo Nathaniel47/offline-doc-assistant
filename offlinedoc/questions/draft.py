@@ -4,6 +4,7 @@ python -m offlinedoc.questions.draft prompts   # then run notebooks/draft_questi
 python -m offlinedoc.questions.draft filter
 python -m offlinedoc.questions.draft prompts2  # redraft answerable chunks that round 1 lost
 python -m offlinedoc.questions.draft prompts3  # and those that rounds 1 and 2 lost
+python -m offlinedoc.questions.draft prompts4  # and those that rounds 1 to 3 lost
 """
 
 import argparse
@@ -121,6 +122,52 @@ ANSWERABLE_V3 = ANSWERABLE_V2.replace(
     " date.",
 )
 assert ANSWERABLE_V3 != ANSWERABLE_V2
+
+ROUND4_PREFIX = "answerable-r4"
+
+# Round 3 still lost 243 of 290 chunks, mostly because the question restated the quote and so
+# contained its own key facts. Round 4 picks the answer span first and writes the question after.
+ANSWERABLE_V4 = (
+    """Write one question that a member of the public might ask, answered by the passage below.
+
+Passage (from "{title}", under the heading "{heading}"):
+\"\"\"{text}\"\"\"
+
+Steps:
+1. Pick ONE sentence in the passage that states a specific fact. Copy it exactly as "quote".
+2. Choose the answer: a short span of that sentence, such as a number, time limit, name, body,
+   power or duty. This span is the only key_facts group.
+3. Write a question whose answer is that span. Build it from a question word and the topic.
+   The question must NOT contain the answer span, and must not copy 4 or more words in a row
+   from the quote.
+
+Rules:
+- The passage must give exactly one correct answer.
+- The question must name the specific subject, such as the office, body or person concerned.
+  Never ask what "the subject" is or what the passage is about.
+"""
+    + _RULES
+    + """
+- "quote" is one or two sentences, under 60 words, copied character for character. Do not
+  shorten it or use "...".
+- The key_facts wording must appear in the quote and must NOT appear in the question.
+- If the passage has no such sentence, reply {{"type": "none"}}.
+
+JSON fields, in this order:
+- "type": "fact" (one number, name, date or short phrase), "list" (2 to 4 items) or "yes_no"
+- "quote"
+- "answer": short, one sentence at most
+- "key_facts": a list of groups. A correct answer must contain one wording from EVERY group.
+  Each group is a list of acceptable short wordings. For "yes_no", the first group is
+  ["yes"] or ["no"].
+- "question"
+
+Example, from a different document. Passage: "A harbour pilot must hold a licence. The Board
+shall renew a licence every 2 years on payment of the fee." Reply:
+{{"type": "fact", "quote": "The Board shall renew a licence every 2 years on payment of the fee.",
+"answer": "Every 2 years.", "key_facts": [["every 2 years"]],
+"question": "How often must the Harbour Board renew a pilot's licence?"}}"""
+)
 
 
 def build_prompts(
@@ -263,36 +310,32 @@ def _write_round2(interim, chunks, titles, skip) -> int:
     return 0
 
 
-def _write_round3(interim, chunks, titles, skip) -> int:
-    """Add round-3 prompts for chunks that rounds 1 and 2 left without a kept question."""
+def _write_later_round(interim, chunks, titles, skip, prefix, template, folder) -> int:
+    """Add prompts for chunks that the earlier rounds left without a kept answerable question."""
     earlier = [
-        r
-        for r in jsonl.read(interim / "prompts.jsonl")
-        if not r["prompt_id"].startswith(ROUND3_PREFIX)
+        r for r in jsonl.read(interim / "prompts.jsonl") if not r["prompt_id"].startswith(prefix)
     ]
     drafts = [
-        r
-        for r in jsonl.read(interim / "drafts_raw.jsonl")
-        if not r["prompt_id"].startswith(ROUND3_PREFIX)
+        r for r in jsonl.read(interim / "drafts_raw.jsonl") if not r["prompt_id"].startswith(prefix)
     ]
     kept, _ = filter_drafts(drafts, chunks)
     won = {k["chunk_id"] for k in kept if k["type"] != "unanswerable"}
     lost = frozenset(c["chunk_id"] for c in chunks) - won
-    extra = build_round2(chunks, titles, lost, skip, ROUND3_PREFIX, ANSWERABLE_V3)
+    extra = build_round2(chunks, titles, lost, skip, prefix, template)
     jsonl.write(interim / "prompts.jsonl", earlier + extra)
-    jsonl.write(interim / "round3" / "prompts.jsonl", extra)
-    print(f"{len(earlier)} earlier prompts kept, {len(extra)} round-3 prompts added")
+    jsonl.write(interim / folder / "prompts.jsonl", extra)
+    print(f"{len(earlier)} earlier prompts kept, {len(extra)} {folder} prompts added")
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prompts", "prompts2", "prompts3", "filter"])
+    parser.add_argument("action", choices=["prompts", "prompts2", "prompts3", "prompts4", "filter"])
     args = parser.parse_args(argv)
     config.load_env()
     interim = config.data_dir() / "interim"
     chunks = jsonl.read(interim / "chunks.jsonl")
-    if args.action in ("prompts", "prompts2", "prompts3"):
+    if args.action in ("prompts", "prompts2", "prompts3", "prompts4"):
         from offlinedoc.ingest import manifest
 
         documents = manifest.load()
@@ -305,7 +348,13 @@ def main(argv: list[str] | None = None) -> int:
         if args.action == "prompts2":
             return _write_round2(interim, chunks, titles, skip)
         if args.action == "prompts3":
-            return _write_round3(interim, chunks, titles, skip)
+            return _write_later_round(
+                interim, chunks, titles, skip, ROUND3_PREFIX, ANSWERABLE_V3, "round3"
+            )
+        if args.action == "prompts4":
+            return _write_later_round(
+                interim, chunks, titles, skip, ROUND4_PREFIX, ANSWERABLE_V4, "round4"
+            )
         rows = build_prompts(chunks, titles, config.Config().seed, skip)
         jsonl.write(interim / "prompts.jsonl", rows)
         print(f"{len(rows)} prompts: {dict(Counter(r['kind'] for r in rows))}")

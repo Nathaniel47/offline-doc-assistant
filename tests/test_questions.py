@@ -244,3 +244,18 @@ def test_round_three_prompt_limits_key_facts_to_the_answer():
     assert rows[0]["prompt_id"] == "answerable-r3:d:c0000"
     assert "must NOT appear in the question" in rows[0]["prompt"]
     assert "must NOT appear" not in draft.ANSWERABLE_V2
+
+
+def test_round_four_prompt_picks_the_answer_span_before_the_question():
+    rows = draft.build_round2(
+        [chunk(0)],
+        {"d": "A guide"},
+        frozenset({"d:c0000"}),
+        prefix=draft.ROUND4_PREFIX,
+        template=draft.ANSWERABLE_V4,
+    )
+    prompt = rows[0]["prompt"]
+    assert rows[0]["prompt_id"] == "answerable-r4:d:c0000"
+    assert "must NOT contain the answer span" in prompt
+    assert prompt.index('"key_facts"') < prompt.index('- "question"')
+    assert "must NOT contain the answer span" not in draft.ANSWERABLE_V3

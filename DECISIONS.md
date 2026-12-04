@@ -49,3 +49,17 @@ One entry per decision, newest last. `PLAN.md` and `CLAUDE.md` take precedence o
 - **Options:** round 3 with a key-fact fix; lower the 240-item target; loosen the "gives away a key fact" filter.
 - **Reasoning:** round 2 kept 59 of 349 (total 104 answerable, 192 needed). 232 of its 290 rejects repeated words from the question in the key facts, because the model listed every phrase of the quote; real examples confirmed the filter is right. Only 74 fail on that reason alone, so the fix alone cannot reach 192 (estimate: 150 to 200 with new drafts). The user chose round 3. The filter is unchanged; it now caches normalised chunk text, which took the filter on 759 rows from over two minutes to seconds.
 - **Reverse:** drop the `answerable-r3:` rows from `prompts.jsonl` and `drafts_raw.jsonl`, and rerun `filter`.
+
+## Round 3 results: filter rules kept, no extra round started yet
+
+- **Decision:** Appended the 290 round-3 drafts (Kaggle version 2, 3,547 s) to `data/interim/drafts_raw.jsonl` (1,049 rows; the 759-row file before it is saved as `drafts_raw_r1r2.jsonl`) and re-ran the filter unchanged. Kept 232 (151 answerable, 81 unanswerable). Round 3 alone kept 47 of 290 (16%); "question gives away a key fact" still the top reject (136), and the 8 examples I read were correct rejections (key facts repeat question words).
+- **Options considered:** (1) a round 4 on the 243 chunks still without an item (expected about 40 more, an estimate from round 3's rate, giving about 190 against the 192 needed); (2) lower the answerable target (changes PLAN.md, the user's call); (3) a hosted drafter (needs the user's key and a plan change); (4) loosen the give-away rule (rejected: one rule change is not backed by a pattern across model families).
+- **Reasoning:** Rules stay frozen. The choice between 1, 2 and 3 is the user's because 2 and 3 change the plan or spend money.
+- **Reverse:** `cp data/interim/drafts_raw_r1r2.jsonl data/interim/drafts_raw.jsonl` then re-run `python -m offlinedoc.questions.draft filter`.
+
+## Round 4: new prompt that fixes the answer span first
+
+- **Decision:** Round 4 uses a new prompt (V4) on the 243 chunks still without a kept answerable question (`data/interim/round4/prompts.jsonl`, prompt ids `answerable-r4:`). V4 has the model choose the answer span, make it the only key fact, then write a question that does not contain it or copy 4 or more words in a row from the quote. Filter rules are unchanged.
+- **Options considered:** (1) re-run V3 (rejected: greedy decoding gives identical output); (2) V4 prompt change (chosen: targets the top rejects, "gives away a key fact" and "copies the source wording", which both come from questions that restate the quote); (3) loosen the filter (rejected, see the round 3 entry).
+- **Reasoning:** The user chose round 4. A different prompt is the only way a rerun on the same chunks can give different drafts.
+- **Reverse:** `cp data/interim/prompts_before_r4.jsonl data/interim/prompts.jsonl`; delete `data/interim/round4/`.
