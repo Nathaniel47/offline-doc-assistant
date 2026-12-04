@@ -31,3 +31,9 @@ One entry per decision, newest last. `PLAN.md` and `CLAUDE.md` take precedence o
 - **Options:** Drive mount; restart as before; download partial files by hand; hosted API.
 - **Reasoning:** the Colab session ended when the browser pane closed and the unsaved drafts were lost. Drive keeps the file and lets a restarted run resume. The user approved giving the notebook Drive access.
 - **Reverse:** remove the `drive.mount` block in the first code cell of `notebooks/draft_questions.ipynb`.
+
+## 2026-12-04: Redraft answerable questions with a rewritten prompt (round 2)
+
+- **Options:** rewrite the prompt and redraft; switch to a hosted drafting model; lower the 240-item target.
+- **Reasoning:** round 1 kept 45 of 320 answerable drafts (the target needs 192). Rejects showed real defects, not over-strict rules: 74 generic "what is the subject of the passage" questions, 72 quotes not in the source, 107 key facts not in the quote. The new prompt asks for the quote first, bans generic questions, gives one worked example from an invented document, and lets the model reply "none". It is run on all 349 eligible chunks with no kept answerable question, so round-1 yield (14%) and round-2 yield are measured on different mixes of chunks and are not a clean comparison. Filter rules are unchanged.
+- **Reverse:** delete the `answerable-r2:` rows from `prompts.jsonl` and `drafts_raw.jsonl` and rerun `filter`.

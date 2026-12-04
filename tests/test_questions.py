@@ -223,3 +223,11 @@ def test_drafting_settings_are_recorded_per_distinct_run():
     other = row | {"settings": {"quantization": "b"}}
     runs = draft.drafting_runs([row, row, other])
     assert [(r["settings"]["quantization"], r["rows"]) for r in runs] == [("a", 2), ("b", 1)]
+
+
+def test_round_two_prompts_cover_only_lost_eligible_chunks():
+    chunks = [chunk(0), chunk(1, section=1), chunk(2, section=2, tokens=10), chunk(3, section=3)]
+    lost = frozenset({"d:c0000", "d:c0002", "d:c0003"})
+    rows = draft.build_round2(chunks, {"d": "A guide"}, lost, skip=frozenset({"d:s003"}))
+    assert [r["prompt_id"] for r in rows] == ["answerable-r2:d:c0000"]
+    assert TEXT in rows[0]["prompt"] and '{"type": "none"}' in rows[0]["prompt"]
